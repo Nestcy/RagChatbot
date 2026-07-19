@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+python-multipart
+sentence-transformers
+langchain-classic
+langchain-text-splitters
+langchain-huggingface
+langchain_core
+langchain-community
+langchain
+langchain-groq
+langchain-chroma
+pypdf
+chromadb
