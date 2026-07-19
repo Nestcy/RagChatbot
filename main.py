@@ -27,7 +27,7 @@ if HF_TOKEN:
 
 
 class RAGChatbot:
-    def __init__(self, persist_dir: str = "./chroma_db", model_name: str = "qwen/qwen3-32b"):
+    def __init__(self, persist_dir: str = "./chroma_db", model_name: str = "qwen/qwen3.6-27b"):
         self.persist_dir = persist_dir
         self.embeddings = HuggingFaceEmbeddings(
             model_name="sentence-transformers/all-MiniLM-L6-v2"
