@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from langchain_classic.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEndpointEmbeddings
 from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
 from langchain_classic.chains import create_retrieval_chain
@@ -16,21 +16,20 @@ from langchain_classic.chains.combine_documents import create_stuff_documents_ch
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.documents import Document
 
-# ── Secrets come from environment variables. Set these in Railway's
-# "Variables" tab. Never hardcode them here or commit them to git.
+# ── Secrets come from environment variables. Set these in your host's
+# "Variables"/"Secrets" tab. Never hardcode them here or commit them to git.
 GROQ_API_KEY = os.environ["GROQ_API_KEY"]
-HF_TOKEN = os.environ.get("HF_TOKEN")  # only needed if you use a gated HF model
-
-if HF_TOKEN:
-    from huggingface_hub import login
-    login(HF_TOKEN)
+HF_TOKEN = os.environ["HF_TOKEN"]  # required: embeddings now run via the HF Inference API
 
 
 class RAGChatbot:
-    def __init__(self, persist_dir: str = "./chroma_db", model_name: str = "qwen/qwen3.6-27b"):
+    def __init__(self, persist_dir: str = "./chroma_db", model_name: str = "qwen/qwen3-32b"):
         self.persist_dir = persist_dir
-        self.embeddings = HuggingFaceEmbeddings(
-            model_name="sentence-transformers/all-MiniLM-L6-v2"
+        # Calls the hosted HF Inference API instead of loading the model + torch
+        # locally — this is what keeps the app's own RAM footprint small.
+        self.embeddings = HuggingFaceEndpointEmbeddings(
+            model="sentence-transformers/all-MiniLM-L6-v2",
+            huggingfacehub_api_token=HF_TOKEN,
         )
         self.llm = ChatGroq(
             model=model_name,
