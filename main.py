@@ -23,7 +23,7 @@ HF_TOKEN = os.environ["HF_TOKEN"]  # required: embeddings now run via the HF Inf
 
 
 class RAGChatbot:
-    def __init__(self, persist_dir: str = "./chroma_db", model_name: str = "qwen/qwen3-32b"):
+    def __init__(self, persist_dir: str = "./chroma_db", model_name: str = "qwen/qwen3.6-27b"):
         self.persist_dir = persist_dir
         # Calls the hosted HF Inference API instead of loading the model + torch
         # locally — this is what keeps the app's own RAM footprint small.
